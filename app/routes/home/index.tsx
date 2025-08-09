@@ -1,3 +1,4 @@
+import Hero from "~/components/Hero";
 import type { Route } from "./+types/index";
 
 export function meta({ }: Route.MetaArgs) {
@@ -8,8 +9,9 @@ export function meta({ }: Route.MetaArgs) {
 }
 
 export default function Home() {
-  console.log("Hello From Home")
-  return <section>
-    Hi!
-  </section>
+  return (
+    <section>
+      <Hero name="Juan" />
+    </section>
+  )
 }
