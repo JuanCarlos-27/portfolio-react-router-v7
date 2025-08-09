@@ -1,6 +1,8 @@
 import type { ProjectAPiResponse } from "~/types";
 import type { Route } from "./+types/index";
 import ProjectCard from "~/components/ProjectCard";
+import { useState } from "react";
+import Pagination from "~/components/Pagination";
 
 export async function loader({ request }: Route.LoaderArgs): Promise<ProjectAPiResponse> {
   const res = await fetch("http://localhost:8080/projects");
@@ -10,6 +12,15 @@ export async function loader({ request }: Route.LoaderArgs): Promise<ProjectAPiR
 
 export default function ProjectsPage({ loaderData }: Route.ComponentProps) {
   const { projects } = loaderData;
+  const [currentPage, setCurrentPage] = useState(1);
+  const projectsPerPage = 2;
+
+  const totalPages = Math.ceil(projects.length / projectsPerPage);
+  const indexOfLast = currentPage * projectsPerPage;
+
+  const indexOfFirst = indexOfLast - projectsPerPage;
+  const currentProjects = projects.slice(indexOfFirst, indexOfLast);
+
 
   return (
     <>
@@ -19,13 +30,18 @@ export default function ProjectsPage({ loaderData }: Route.ComponentProps) {
 
       <div className="grid gap-6 sm:grid-cols-2">
         {
-          projects.map(project => {
+          currentProjects.map(project => {
             return (
               <ProjectCard key={project.id} project={project} />
             )
           })
         }
       </div>
+      {
+        totalPages >= 1 && (
+          <Pagination currentPage={currentPage} onNext={setCurrentPage} totalPages={totalPages} />
+        )
+      }
     </>
   )
 }
