@@ -4,15 +4,32 @@ import type { Route } from './+types';
 export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
   const data = Object.fromEntries(formData);
-  return { message: 'Form submitted successfully', data };
+
+  const errors: Record<string, string> = {};
+
+  Object.entries(data).forEach(([key, value]) => {
+    if (!value) {
+      errors[key] = `${key} is required`;
+    }
+  });
+
+  return {
+    message: 'Form submitted successfully',
+    data,
+    error: Object.keys(errors).length ? errors : null,
+  };
 }
 
 export default function ContactPage({ actionData }: Route.ComponentProps) {
+  const errors = actionData?.error;
+
   return (
     <div className="max-w-3xl mx-auto mt-12 px-6 py-8 bg-gray-900">
       <h1 className="text-3xl font-bold text-white mb-2">Contact Me</h1>
 
-      {actionData?.message && <p className="mb-6 bg-green-700 p-4">{actionData.message}</p>}
+      {actionData?.message && errors == null && (
+        <p className="mb-6 bg-green-700 p-4">{actionData.message}</p>
+      )}
 
       <Form method="post" className="space-y-6">
         <div>
@@ -26,6 +43,7 @@ export default function ContactPage({ actionData }: Route.ComponentProps) {
             id="name"
             name="name"
           />
+          {errors?.name && <p className="text-red-400 text-sm mt-1">{errors.name}</p>}
         </div>
 
         <div>
@@ -39,6 +57,7 @@ export default function ContactPage({ actionData }: Route.ComponentProps) {
             id="email"
             name="email"
           />
+          {errors?.email && <p className="text-red-400 text-sm mt-1">{errors.email}</p>}
         </div>
 
         <div>
@@ -52,18 +71,20 @@ export default function ContactPage({ actionData }: Route.ComponentProps) {
             id="subject"
             name="subject"
           />
+          {errors?.subject && <p className="text-red-400 text-sm mt-1">{errors.subject}</p>}
         </div>
 
         <div>
-          <label htmlFor="messaje" className="block text-sm font-medium text-gray-300">
+          <label htmlFor="message" className="block text-sm font-medium text-gray-300">
             Message
           </label>
 
           <textarea
             className="w-full mt-1 px-4 py-2 border border-gray-700 rounded-lg bg-gray-800 text-gray-100"
-            id="messaje"
-            name="messaje"
+            id="message"
+            name="message"
           />
+          {errors?.message && <p className="text-red-400 text-sm mt-1">{errors.message}</p>}
         </div>
 
         <button className="cursor-pointer w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-800">

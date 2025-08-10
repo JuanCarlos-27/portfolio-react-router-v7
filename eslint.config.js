@@ -33,7 +33,7 @@ export default tseslint.config(
     rules: {
       ...reactHooks.configs.recommended.rules,
       'react-refresh/only-export-components': 'off',
-      'prettier/prettier': ['error', { endOfLine: 'off' }],
+      'prettier/prettier': ['error', { endOfLine: 'auto' }],
       'no-empty-pattern': 'off',
       'no-unescaped-entities': 'off',
     },
