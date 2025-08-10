@@ -1,25 +1,41 @@
-import type { ProjectAPiResponse } from "~/types";
+import type { ProjectAPIResponse } from "~/types";
 import type { Route } from "./+types/index";
 import ProjectCard from "~/components/ProjectCard";
 import { useState } from "react";
 import Pagination from "~/components/Pagination";
+import { AnimatePresence, motion } from "framer-motion";
 
-export async function loader({ request }: Route.LoaderArgs): Promise<ProjectAPiResponse> {
-  const res = await fetch("http://localhost:8080/projects");
+export function meta({ }: Route.MetaArgs) {
+  return [
+    { title: "Friendly Dev | Projects" },
+    { name: "description", content: "Projects" },
+  ];
+}
+
+
+export async function loader({ request }: Route.LoaderArgs): Promise<ProjectAPIResponse> {
+  const res = await fetch(`${import.meta.env.VITE_API_URL}/projects`);
   const data = await res.json();
   return { projects: data }
 }
 
 export default function ProjectsPage({ loaderData }: Route.ComponentProps) {
   const { projects } = loaderData;
-  const [currentPage, setCurrentPage] = useState(1);
-  const projectsPerPage = 2;
 
-  const totalPages = Math.ceil(projects.length / projectsPerPage);
+  const [selectedCategory, setSelectedCategory] = useState("All");
+
+  const categories = ['All', ...new Set(projects.map(({ category }) => category))];
+
+  const filterProjects = selectedCategory === "All" ? projects : projects.filter(project => project.category === selectedCategory)
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const projectsPerPage = 10;
+
+  const totalPages = Math.ceil(filterProjects.length / projectsPerPage);
   const indexOfLast = currentPage * projectsPerPage;
 
   const indexOfFirst = indexOfLast - projectsPerPage;
-  const currentProjects = projects.slice(indexOfFirst, indexOfLast);
+  const currentProjects = filterProjects.slice(indexOfFirst, indexOfLast);
 
 
   return (
@@ -28,17 +44,40 @@ export default function ProjectsPage({ loaderData }: Route.ComponentProps) {
         Projects
       </h1>
 
-      <div className="grid gap-6 sm:grid-cols-2">
-        {
-          currentProjects.map(project => {
-            return (
-              <ProjectCard key={project.id} project={project} />
-            )
-          })
-        }
+      <div className="flex flex-wrap gap-2 mb-8">
+        {categories.map(category => (
+          <button
+            key={category}
+            className={`cursor-pointer px-3 py-1 rounded text-sm ${selectedCategory === category ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-200'} `}
+            onClick={() => {
+              setSelectedCategory(category)
+              setCurrentPage(1)
+            }}>
+            {category}
+          </button>
+        ))}
       </div>
+
+      <AnimatePresence mode="wait">
+
+        <motion.div layout className="grid gap-6 sm:grid-cols-2">
+          {
+            currentProjects.map(project => {
+              return (
+                <motion.div key={project.id} layout>
+                  <ProjectCard project={project} />
+                </motion.div>
+
+              )
+            })
+          }
+        </motion.div>
+
+      </AnimatePresence>
+
+
       {
-        totalPages >= 1 && (
+        totalPages > 1 && (
           <Pagination currentPage={currentPage} onNext={setCurrentPage} totalPages={totalPages} />
         )
       }

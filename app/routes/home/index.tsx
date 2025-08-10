@@ -1,6 +1,12 @@
-import Hero from "~/components/Hero";
 import type { Route } from "./+types/index";
+import FeaturedProjects from "~/components/FeaturedProjects";
+import type { Project, ProjectAPIResponse } from "~/types";
 
+export async function loader({ request }: Route.LoaderArgs): Promise<ProjectAPIResponse> {
+  const res = await fetch(`${import.meta.env.VITE_API_URL}/projects`);
+  const data = await res.json();
+  return { projects: data }
+}
 
 export function meta({ }: Route.MetaArgs) {
   return [
@@ -9,10 +15,11 @@ export function meta({ }: Route.MetaArgs) {
   ];
 }
 
-export default function Home() {
+export default function Home({ loaderData }: Route.ComponentProps) {
+  const { projects } = loaderData;
   return (
-    <h1 className="text-3xl font-bold text-white mb-2">
-      Home Page
-    </h1>
+    <>
+      <FeaturedProjects projects={projects} count={4} />
+    </>
   )
 }

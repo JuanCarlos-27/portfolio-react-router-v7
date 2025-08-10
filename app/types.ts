@@ -1,4 +1,4 @@
-export interface ProjectAPiResponse {
+export interface ProjectAPIResponse {
   projects: Project[];
 }
 
