@@ -1,5 +1,5 @@
-import { Outlet } from "react-router";
-import Hero from "~/components/Hero";
+import { Outlet } from 'react-router';
+import Hero from '~/components/Hero';
 
 export default function HomeLayout() {
   return (
@@ -10,5 +10,5 @@ export default function HomeLayout() {
         <Outlet />
       </section>
     </>
-  )
+  );
 }

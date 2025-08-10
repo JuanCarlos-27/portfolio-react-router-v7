@@ -1,13 +1,12 @@
-import { Outlet } from "react-router";
-import type { Route } from "../home/+types";
+import { Outlet } from 'react-router';
+import type { Route } from '../home/+types';
 
-export function meta({ }: Route.MetaArgs) {
+export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Friendly Dev" },
-    { name: "description", content: "Custom website development" },
+    { title: 'Friendly Dev' },
+    { name: 'description', content: 'Custom website development' },
   ];
 }
-
 
 export default function MainLayout() {
   return (
@@ -16,5 +15,5 @@ export default function MainLayout() {
         <Outlet />
       </section>
     </>
-  )
+  );
 }

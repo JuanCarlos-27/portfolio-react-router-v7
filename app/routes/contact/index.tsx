@@ -1,34 +1,22 @@
-import { Form } from "react-router";
-import type { Route } from "./+types"
+import { Form } from 'react-router';
+import type { Route } from './+types';
 
 export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
   const data = Object.fromEntries(formData);
-  return { message: "Form submitted successfully", data };
+  return { message: 'Form submitted successfully', data };
 }
-
 
 export default function ContactPage({ actionData }: Route.ComponentProps) {
   return (
     <div className="max-w-3xl mx-auto mt-12 px-6 py-8 bg-gray-900">
-      <h1 className="text-3xl font-bold text-white mb-2">
-        Contact Me
-      </h1>
+      <h1 className="text-3xl font-bold text-white mb-2">Contact Me</h1>
 
-      {actionData?.message && (
-        <p className="mb-6 bg-green-700 p-4">
-          {actionData.message}
-        </p>
-      )
-      }
+      {actionData?.message && <p className="mb-6 bg-green-700 p-4">{actionData.message}</p>}
 
       <Form method="post" className="space-y-6">
-
         <div>
-          <label
-            htmlFor="name"
-            className="block text-sm font-medium text-gray-300"
-          >
+          <label htmlFor="name" className="block text-sm font-medium text-gray-300">
             Full Name
           </label>
 
@@ -41,10 +29,7 @@ export default function ContactPage({ actionData }: Route.ComponentProps) {
         </div>
 
         <div>
-          <label
-            htmlFor="email"
-            className="block text-sm font-medium text-gray-300"
-          >
+          <label htmlFor="email" className="block text-sm font-medium text-gray-300">
             Email
           </label>
 
@@ -57,10 +42,7 @@ export default function ContactPage({ actionData }: Route.ComponentProps) {
         </div>
 
         <div>
-          <label
-            htmlFor="subject"
-            className="block text-sm font-medium text-gray-300"
-          >
+          <label htmlFor="subject" className="block text-sm font-medium text-gray-300">
             Subject
           </label>
 
@@ -73,10 +55,7 @@ export default function ContactPage({ actionData }: Route.ComponentProps) {
         </div>
 
         <div>
-          <label
-            htmlFor="messaje"
-            className="block text-sm font-medium text-gray-300"
-          >
+          <label htmlFor="messaje" className="block text-sm font-medium text-gray-300">
             Message
           </label>
 
@@ -92,5 +71,5 @@ export default function ContactPage({ actionData }: Route.ComponentProps) {
         </button>
       </Form>
     </div>
-  )
+  );
 }

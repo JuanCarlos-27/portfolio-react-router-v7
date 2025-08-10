@@ -10,11 +10,15 @@ export default function Pagination({ onNext, totalPages, currentPage }: Props) {
       {Array.from({ length: totalPages }, (_, i) => {
         const id = i + 1;
         return (
-          <button onClick={() => onNext(id)} key={id} className={`px-3 py-1 cursor-pointer rounded ${currentPage === id ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-200'}`}>
+          <button
+            onClick={() => onNext(id)}
+            key={id}
+            className={`px-3 py-1 cursor-pointer rounded ${currentPage === id ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-200'}`}
+          >
             {id}
           </button>
-        )
+        );
       })}
     </div>
-  )
+  );
 }
