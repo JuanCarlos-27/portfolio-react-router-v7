@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Button } from '~/shared/buttons/default-button';
 
 export default function AboutPreview() {
   return (
@@ -14,9 +14,9 @@ export default function AboutPreview() {
           I’m Brad — a self-taught developer and educator passionate about building friendly digital
           experiences and helping others grow into confident modern devs.
         </p>
-        <Link to="/about" className="inline-block text-blue-400 hover:underline text-sm">
+        <Button redirectTo="/about" type="inline">
           Learn More About Me
-        </Link>
+        </Button>
       </div>
     </section>
   );

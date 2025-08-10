@@ -1,16 +1,17 @@
-import type { ProjectAPIResponse } from '~/types';
-import type { Route } from './+types/index';
-import ProjectCard from '~/components/ProjectCard';
+import ProjectCard from '~/routes/projects/components/project-card';
 import { useState } from 'react';
-import Pagination from '~/components/Pagination';
+import Pagination from '~/shared/Pagination';
 import { AnimatePresence, motion } from 'framer-motion';
+import type { ProjectAPIResponse } from '../types';
+import type { Route } from './+types';
+import { VITE_API_URL } from '~/config/env';
 
 export function meta({}: Route.MetaArgs) {
   return [{ title: 'Friendly Dev | Projects' }, { name: 'description', content: 'Projects' }];
 }
 
 export async function loader({}: Route.LoaderArgs): Promise<ProjectAPIResponse> {
-  const res = await fetch(`${import.meta.env.VITE_API_URL}/projects`);
+  const res = await fetch(`${VITE_API_URL}/projects`);
   const data = await res.json();
   return { projects: data };
 }

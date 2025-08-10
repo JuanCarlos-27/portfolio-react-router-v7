@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
-import type { Post } from '~/types';
+import type { Post } from '../types';
+import { formatDate } from '~/utils/date-format';
 
 interface Props {
   posts: Post[];
@@ -25,7 +26,7 @@ export default function LatestPosts({ posts, limit }: Props) {
               <div className="h3 text-lg font-semibold text-blue-400 mb-1">{post.title}</div>
               <p className="text-sm text-gray-300">{post.excerpt}</p>
               <time className="block mt-3 text-xs text-gray-400">
-                {new Date(post.date).toLocaleDateString()}
+                {formatDate(String(post.date))}
               </time>
             </Link>
           );

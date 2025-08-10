@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
-import type { Project } from '~/types';
+import type { Project } from '../types';
+import { formatDate } from '~/utils/date-format';
 
 interface Props {
   project: Project;
@@ -18,7 +19,7 @@ export default function ProjectCard({ project }: Props) {
           <p className="text-sm text-gray-300 mb-2">{project.description}</p>
           <div className="flex justify-between items-center text-sm text-gray-400">
             <span>{project.category}</span>
-            <time>{new Date(project.date).toLocaleDateString()}</time>
+            <time>{formatDate(String(project.date))}</time>
           </div>
         </div>
       </div>

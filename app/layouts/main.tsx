@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router';
-import type { Route } from '../home/+types';
+import type { Route } from '../+types/root';
 
 export function meta({}: Route.MetaArgs) {
   return [
