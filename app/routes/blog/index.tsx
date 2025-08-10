@@ -1,6 +1,8 @@
 import type { PostsApiResponse } from '~/types';
 import type { Route } from './+types/index';
 import PostCard from '~/components/PostCard';
+import PostFilter from '~/components/PostFilter';
+import { useState } from 'react';
 
 export async function loader({ request }: Route.LoaderArgs): Promise<PostsApiResponse> {
   const res = await fetch(`${import.meta.env.VITE_API_URL}/posts`);
@@ -15,11 +17,21 @@ export async function loader({ request }: Route.LoaderArgs): Promise<PostsApiRes
 
 export default function BlogPage({ loaderData }: Route.ComponentProps) {
   const { posts } = loaderData;
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredPosts = posts.filter((post) =>
+    post.title.toLowerCase().includes(searchQuery.toLowerCase()),
+  );
 
   return (
     <div className="max-w-3xl mx-auto mt-10 px-6 py-5 bg-gray-900">
       <h1 className="text-3xl font-bold text-white mb-2">About</h1>
-      {posts.map((post) => (
+
+      <PostFilter searchQuery={searchQuery} onSearchChange={(query) => setSearchQuery(query)} />
+
+      <div className="space-y-8">{!filteredPosts.length && <strong>No posts found</strong>}</div>
+
+      {filteredPosts.map((post) => (
         <PostCard key={post.id} post={post} />
       ))}
     </div>
