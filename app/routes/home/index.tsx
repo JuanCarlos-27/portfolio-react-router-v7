@@ -1,3 +1,4 @@
+import AboutPreview from "~/components/AboutPreview";
 import type { Route } from "./+types/index";
 import FeaturedProjects from "~/components/FeaturedProjects";
 import type { Project, ProjectAPIResponse } from "~/types";
@@ -20,6 +21,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <FeaturedProjects projects={projects} count={4} />
+      <AboutPreview />
     </>
   )
 }
