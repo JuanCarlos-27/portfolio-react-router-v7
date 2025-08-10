@@ -12,3 +12,15 @@ export interface Project {
   category: string;
   featured: boolean;
 }
+
+export interface PostsApiResponse {
+  posts: Post[];
+}
+
+export interface Post {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  date: Date;
+}
