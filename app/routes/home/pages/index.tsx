@@ -4,21 +4,21 @@ import LatestPosts from '~/routes/blog/components/latest-posts';
 import type { Route } from './+types';
 import type { Project } from '~/routes/projects/types';
 import type { Post } from '~/routes/blog/types';
-import { VITE_API_URL } from '~/config/env';
+import { appFetch } from '~/utils/http';
 
 export async function loader({}: Route.LoaderArgs): Promise<{
   projects: Project[];
   posts: Post[];
 }> {
   const [projectsResult, postsResult] = await Promise.allSettled([
-    fetch(`${VITE_API_URL}/projects`).then((res) => res.json()),
-    fetch(`${VITE_API_URL}/posts`).then((res) => res.json()),
+    appFetch<Project[]>('/projects'),
+    appFetch<Post[]>('/posts'),
   ]);
 
-  const projects = projectsResult.status === 'fulfilled' ? projectsResult.value : [];
-  const posts = postsResult.status === 'fulfilled' ? postsResult.value : [];
+  const projectData = projectsResult.status === 'fulfilled' ? projectsResult.value[0] : [];
+  const postData = postsResult.status === 'fulfilled' ? postsResult.value[0] : [];
 
-  return { projects, posts };
+  return { projects: projectData, posts: postData };
 }
 
 export function meta({}: Route.MetaArgs) {

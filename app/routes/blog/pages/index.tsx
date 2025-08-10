@@ -1,17 +1,13 @@
 import { useState } from 'react';
 import PostCard from '~/routes/blog/components/post-card';
 import PostFilter from '~/routes/blog/components/post-filter';
-import type { PostsApiResponse } from '../types';
+import type { Post, PostsApiResponse } from '../types';
 import type { Route } from './+types';
-import { VITE_API_URL } from '~/config/env';
+import { appFetch } from '~/utils/http';
 
 export async function loader({ request }: Route.LoaderArgs): Promise<PostsApiResponse> {
-  const res = await fetch(`${VITE_API_URL}/posts`);
-  if (!res.ok) {
-    throw new Response('Posts not found', { status: 500 });
-  }
-
-  const data = await res.json();
+  const [data, error] = await appFetch<Post[]>('/posts');
+  if (error) throw new Response('Posts not found', { status: 404 });
   return { posts: data };
 }
 

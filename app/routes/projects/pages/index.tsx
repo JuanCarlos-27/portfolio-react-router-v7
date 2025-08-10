@@ -2,17 +2,21 @@ import ProjectCard from '~/routes/projects/components/project-card';
 import { useState } from 'react';
 import Pagination from '~/shared/Pagination';
 import { AnimatePresence, motion } from 'framer-motion';
-import type { ProjectAPIResponse } from '../types';
+import type { Project, ProjectAPIResponse } from '../types';
 import type { Route } from './+types';
-import { VITE_API_URL } from '~/config/env';
+import { appFetch } from '~/utils/http';
 
-export function meta({}: Route.MetaArgs) {
+export function meta({ }: Route.MetaArgs) {
   return [{ title: 'Friendly Dev | Projects' }, { name: 'description', content: 'Projects' }];
 }
 
-export async function loader({}: Route.LoaderArgs): Promise<ProjectAPIResponse> {
-  const res = await fetch(`${VITE_API_URL}/projects`);
-  const data = await res.json();
+export async function loader({ }: Route.LoaderArgs): Promise<ProjectAPIResponse> {
+  const [data, error] = await appFetch<Project[]>('/projects');
+
+  if (error) {
+    throw new Error('Failed to fetch projects');
+  }
+
   return { projects: data };
 }
 
