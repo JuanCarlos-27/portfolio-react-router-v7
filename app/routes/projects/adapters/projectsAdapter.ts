@@ -1,4 +1,3 @@
-import { VITE_IMAGE_URL } from '~/config/env';
 import type { Project, ProjectAPIResponse } from '../types';
 
 export function adaptProject(project: ProjectAPIResponse): Project[] {
@@ -7,7 +6,7 @@ export function adaptProject(project: ProjectAPIResponse): Project[] {
     id: item.documentId,
     title: item.title,
     description: item.description,
-    image: `${VITE_IMAGE_URL}${item.image?.url ?? ''}`,
+    image: `${item.image?.url ?? ''}`,
     url: item.url,
     date: new Date(item.date),
     category: item.category,

@@ -1,4 +1,3 @@
-import { VITE_IMAGE_URL } from '~/config/env';
 import type { Post, PostsAPIResponse } from '../types';
 
 export default function adaptPost(post: PostsAPIResponse): Post[] {
@@ -9,7 +8,7 @@ export default function adaptPost(post: PostsAPIResponse): Post[] {
       title: item.title,
       excerpt: item.excerpt,
       date: item.date,
-      image: `${VITE_IMAGE_URL}${item.image.url}`,
+      image: `${item.image.url}`,
       body: item.body,
     }));
   }
@@ -22,7 +21,7 @@ export default function adaptPost(post: PostsAPIResponse): Post[] {
       title: item.title,
       excerpt: item.excerpt,
       date: item.date,
-      image: `${VITE_IMAGE_URL}${item.image.url}`,
+      image: `${item.image.url}`,
       body: item.body,
     },
   ];
