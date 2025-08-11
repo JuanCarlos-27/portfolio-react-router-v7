@@ -1,4 +1,4 @@
-import { Form } from 'react-router';
+// import { Form } from 'react-router';
 import type { Route } from './+types';
 
 export async function action({ request }: Route.ActionArgs) {
@@ -31,7 +31,7 @@ export default function ContactPage({ actionData }: Route.ComponentProps) {
         <p className="mb-6 bg-green-700 p-4">{actionData.message}</p>
       )}
 
-      <Form method="post" className="space-y-6">
+      <form method="post" className="space-y-6" action="https://formspree.io/f/mldlzekq">
         <div>
           <label htmlFor="name" className="block text-sm font-medium text-gray-300">
             Full Name
@@ -90,7 +90,7 @@ export default function ContactPage({ actionData }: Route.ComponentProps) {
         <button className="cursor-pointer w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-800">
           Send message
         </button>
-      </Form>
+      </form>
     </div>
   );
 }
