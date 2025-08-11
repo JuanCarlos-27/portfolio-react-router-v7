@@ -1,60 +1,81 @@
 import ProjectCard from '~/routes/projects/components/project-card';
 import { useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
 import Pagination from '~/shared/Pagination';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ProjectCategory, type Project, type ProjectAPIResponse } from '../types';
 import type { Route } from './+types';
 import { appFetch } from '~/utils/http';
-import usePagination from '~/shared/hooks/usePagination';
 import CategorySelector from '../components/category-selector';
 import { adaptProject } from '../adapters/projectsAdapter';
 
-export function meta({ }: Route.MetaArgs) {
+export function meta({}: Route.MetaArgs) {
   return [{ title: 'Friendly Dev | Projects' }, { name: 'description', content: 'Projects' }];
 }
 
-export async function loader({ }: Route.LoaderArgs): Promise<{ projects: Project[] }> {
-  const [data, error] = await appFetch<ProjectAPIResponse>('/projects?populate=*');
+export async function loader({
+  request,
+}: Route.LoaderArgs): Promise<{ projects: Project[]; meta: ProjectAPIResponse['meta'] }> {
+  const url = new URL(request.url);
+  const page = url.searchParams.get('page') ?? 1;
+  const limit = 4;
+  const category = url.searchParams.get('category') ?? '';
+
+  let apiUrl: `/${string}` = `/projects?populate=*&pagination[page]=${page}&pagination[pageSize]=${limit}`;
+
+  if (category && category !== ProjectCategory.ALL) {
+    apiUrl = `/projects?populate=*&pagination[page]=${page}&pagination[pageSize]=${limit}&filters[category][$eq]=${category}`;
+  }
+
+  const [data, error] = await appFetch<ProjectAPIResponse>(apiUrl);
+
+  if (error) {
+    return { projects: [], meta: { pagination: { page: 1, pageSize: 6, pageCount: 0, total: 0 } } };
+  }
 
   const adaptedProjects = adaptProject(data);
 
-  if (error) {
-    return { projects: [] };
-  }
-
-  return { projects: adaptedProjects };
+  return { projects: adaptedProjects, meta: data.meta };
 }
 
 export default function ProjectsPage({ loaderData }: Route.ComponentProps) {
-  const { projects } = loaderData;
+  const {
+    projects,
+    meta: { pagination },
+  } = loaderData;
 
-  const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>(ProjectCategory.ALL);
+  const { page, pageCount } = pagination;
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
 
-  const filterProjects =
-    selectedCategory === ProjectCategory.ALL
-      ? projects
-      : projects.filter((project) => project.category === selectedCategory);
+  const currentCategory = (searchParams.get('category') as ProjectCategory) ?? ProjectCategory.ALL;
+  const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>(currentCategory);
 
-  const { currentPage, setCurrentPage, totalPages, currentItems } = usePagination(
-    filterProjects,
-    10,
-  );
+  const handleCategoryChange = (category: ProjectCategory) => {
+    setSelectedCategory(category);
+    const newSearchParams = new URLSearchParams(searchParams);
+
+    if (category !== ProjectCategory.ALL) {
+      newSearchParams.set('category', category);
+    } else {
+      newSearchParams.delete('category');
+    }
+
+    // Reset to page 1 when changing category
+    newSearchParams.delete('page');
+
+    navigate(`?${newSearchParams.toString()}`, { replace: true });
+  };
 
   return (
     <>
       <h1 className="text-3xl font-bold text-white mb-2">Projects</h1>
 
-      <CategorySelector
-        selectedCategory={selectedCategory}
-        onSelection={(category) => {
-          setSelectedCategory(category);
-          setCurrentPage(1);
-        }}
-      />
+      <CategorySelector selectedCategory={selectedCategory} onSelection={handleCategoryChange} />
 
       <AnimatePresence mode="wait">
         <motion.div layout className="grid gap-6 sm:grid-cols-2">
-          {currentItems.map((project) => {
+          {projects.map((project) => {
             return (
               <motion.div key={project.id} layout>
                 <ProjectCard project={project} />
@@ -64,9 +85,7 @@ export default function ProjectsPage({ loaderData }: Route.ComponentProps) {
         </motion.div>
       </AnimatePresence>
 
-      {totalPages > 1 && (
-        <Pagination currentPage={currentPage} onNext={setCurrentPage} totalPages={totalPages} />
-      )}
+      <Pagination currentPage={page} totalPages={pageCount} />
     </>
   );
 }
