@@ -1,3 +1,5 @@
+import type { Pagination } from '~/shared/types/pagination';
+
 export interface PostsAPIResponse {
   data: PostAPI[] | PostAPI;
   meta: Meta;
@@ -21,13 +23,6 @@ export interface PostAPI {
 
 export interface Meta {
   pagination: Pagination;
-}
-
-export interface Pagination {
-  page: number;
-  pageSize: number;
-  pageCount: number;
-  total: number;
 }
 
 export interface Post {

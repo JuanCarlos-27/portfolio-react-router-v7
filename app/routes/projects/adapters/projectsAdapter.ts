@@ -7,7 +7,7 @@ export function adaptProject(project: ProjectAPIResponse): Project[] {
     id: item.documentId,
     title: item.title,
     description: item.description,
-    image: `${VITE_IMAGE_URL}${item.image?.formats?.medium?.url}`,
+    image: `${VITE_IMAGE_URL}${item.image?.url ?? ''}`,
     url: item.url,
     date: new Date(item.date),
     category: item.category,
