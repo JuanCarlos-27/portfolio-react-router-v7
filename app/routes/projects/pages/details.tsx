@@ -1,16 +1,19 @@
 import { FaArrowLeft } from 'react-icons/fa';
-import { Link } from 'react-router';
-import type { Project } from '../types';
+import type { Project, ProjectAPIResponse } from '../types';
 import type { Route } from './+types/details';
 import { Button } from '~/shared/buttons/default-button';
 import { formatDate } from '~/utils/date-format';
 import { appFetch } from '~/utils/http';
+import { adaptProject } from '../adapters/projectsAdapter';
 
 export async function loader({ params }: Route.LoaderArgs): Promise<Project> {
-  const [data, error] = await appFetch<Project[]>(`/projects?id=${params.id}`);
+  const [data, error] = await appFetch<ProjectAPIResponse>(`/projects/${params.id}?populate=*`);
+
+  const projectsAdapter = adaptProject(data);
+
   if (error) throw new Response('Project not found', { status: 404 });
 
-  return data[0];
+  return projectsAdapter[0];
 }
 
 export default function ProjectsDetailsPage({ loaderData: project }: Route.ComponentProps) {

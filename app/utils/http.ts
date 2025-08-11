@@ -21,7 +21,7 @@ export async function appFetch<T>(
     const data = (await response.json()) as T;
     return [data, null];
   } catch (error: unknown) {
-    console.error('Error fetching data:', error);
-    return [null as T, error as Error];
+    console.error('Error fetching data:', error?.toString());
+    return [[] as T, error as Error];
   }
 }

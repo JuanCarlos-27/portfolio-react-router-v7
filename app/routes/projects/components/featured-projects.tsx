@@ -3,18 +3,18 @@ import ProjectCard from './project-card';
 
 interface Props {
   projects: Project[];
-  count: number;
 }
 
-export default function FeaturedProjects({ projects, count }: Props) {
-  const featured = projects.filter(({ featured }) => featured).slice(0, count);
+export default function FeaturedProjects({ projects }: Props) {
+  if (projects.length === 0) {
+    return null;
+  }
 
   return (
     <section>
       <h2 className="text-2xl font-bold mb-6 text-gray-200">Featured Projects</h2>
-
       <div className="grid gap-6 sm:grid-cols-2">
-        {featured.map((item) => (
+        {projects.map((item) => (
           <ProjectCard key={item.id} project={item} />
         ))}
       </div>

@@ -7,19 +7,22 @@ import type { Route } from './+types';
 import { appFetch } from '~/utils/http';
 import usePagination from '~/shared/hooks/usePagination';
 import CategorySelector from '../components/category-selector';
+import { adaptProject } from '../adapters/projectsAdapter';
 
 export function meta({ }: Route.MetaArgs) {
   return [{ title: 'Friendly Dev | Projects' }, { name: 'description', content: 'Projects' }];
 }
 
-export async function loader({ }: Route.LoaderArgs): Promise<ProjectAPIResponse> {
-  const [data, error] = await appFetch<Project[]>('/projects');
+export async function loader({ }: Route.LoaderArgs): Promise<{ projects: Project[] }> {
+  const [data, error] = await appFetch<ProjectAPIResponse>('/projects?populate=*');
+
+  const adaptedProjects = adaptProject(data);
 
   if (error) {
-    throw new Error('Failed to fetch projects');
+    return { projects: [] };
   }
 
-  return { projects: data };
+  return { projects: adaptedProjects };
 }
 
 export default function ProjectsPage({ loaderData }: Route.ComponentProps) {
