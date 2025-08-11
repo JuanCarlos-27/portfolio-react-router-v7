@@ -1,16 +1,23 @@
 import { useState } from 'react';
 import PostCard from '~/routes/blog/components/post-card';
 import PostFilter from '~/routes/blog/components/post-filter';
-import type { Post, PostsApiResponse } from '../types';
+import type { Post, PostsAPIResponse } from '../types';
 import type { Route } from './+types';
 import { appFetch } from '~/utils/http';
 import usePagination from '~/shared/hooks/usePagination';
 import Pagination from '~/shared/Pagination';
+import adaptPost from '../adapters/postAdapter';
 
-export async function loader({ request }: Route.LoaderArgs): Promise<PostsApiResponse> {
-  const [data, error] = await appFetch<Post[]>('/posts');
-  if (error) throw new Response('Posts not found', { status: 404 });
-  return { posts: data };
+export async function loader({ request }: Route.LoaderArgs): Promise<{ posts: Post[] }> {
+  const [data, error] = await appFetch<PostsAPIResponse>('/posts?populate=*');
+
+  if (error) {
+    return { posts: [] };
+  }
+
+  const postsAdapter = adaptPost(data);
+
+  return { posts: postsAdapter };
 }
 
 export default function BlogPage({ loaderData }: Route.ComponentProps) {

@@ -4,13 +4,12 @@ import { formatDate } from '~/utils/date-format';
 
 interface Props {
   posts: Post[];
-  limit: number;
 }
 
-export default function LatestPosts({ posts, limit }: Props) {
-  posts = posts
-    .slice(0, limit)
-    .toSorted((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+export default function LatestPosts({ posts }: Props) {
+  if (posts.length === 0) {
+    return null;
+  }
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-12">
