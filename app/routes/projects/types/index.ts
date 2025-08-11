@@ -12,3 +12,9 @@ export interface Project {
   category: string;
   featured: boolean;
 }
+
+export enum ProjectCategory {
+  ALL = 'All',
+  FULLSTACK = 'Fullstack',
+  FRONTEND = 'Frontend',
+}

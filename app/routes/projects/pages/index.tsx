@@ -2,9 +2,11 @@ import ProjectCard from '~/routes/projects/components/project-card';
 import { useState } from 'react';
 import Pagination from '~/shared/Pagination';
 import { AnimatePresence, motion } from 'framer-motion';
-import type { Project, ProjectAPIResponse } from '../types';
+import { ProjectCategory, type Project, type ProjectAPIResponse } from '../types';
 import type { Route } from './+types';
 import { appFetch } from '~/utils/http';
+import usePagination from '~/shared/hooks/usePagination';
+import CategorySelector from '../components/category-selector';
 
 export function meta({ }: Route.MetaArgs) {
   return [{ title: 'Friendly Dev | Projects' }, { name: 'description', content: 'Projects' }];
@@ -23,46 +25,33 @@ export async function loader({ }: Route.LoaderArgs): Promise<ProjectAPIResponse>
 export default function ProjectsPage({ loaderData }: Route.ComponentProps) {
   const { projects } = loaderData;
 
-  const [selectedCategory, setSelectedCategory] = useState('All');
-
-  const categories = ['All', ...new Set(projects.map(({ category }) => category))];
+  const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>(ProjectCategory.ALL);
 
   const filterProjects =
-    selectedCategory === 'All'
+    selectedCategory === ProjectCategory.ALL
       ? projects
       : projects.filter((project) => project.category === selectedCategory);
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const projectsPerPage = 10;
-
-  const totalPages = Math.ceil(filterProjects.length / projectsPerPage);
-  const indexOfLast = currentPage * projectsPerPage;
-
-  const indexOfFirst = indexOfLast - projectsPerPage;
-  const currentProjects = filterProjects.slice(indexOfFirst, indexOfLast);
+  const { currentPage, setCurrentPage, totalPages, currentItems } = usePagination(
+    filterProjects,
+    10,
+  );
 
   return (
     <>
       <h1 className="text-3xl font-bold text-white mb-2">Projects</h1>
 
-      <div className="flex flex-wrap gap-2 mb-8">
-        {categories.map((category) => (
-          <button
-            key={category}
-            className={`cursor-pointer px-3 py-1 rounded text-sm ${selectedCategory === category ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-200'} `}
-            onClick={() => {
-              setSelectedCategory(category);
-              setCurrentPage(1);
-            }}
-          >
-            {category}
-          </button>
-        ))}
-      </div>
+      <CategorySelector
+        selectedCategory={selectedCategory}
+        onSelection={(category) => {
+          setSelectedCategory(category);
+          setCurrentPage(1);
+        }}
+      />
 
       <AnimatePresence mode="wait">
         <motion.div layout className="grid gap-6 sm:grid-cols-2">
-          {currentProjects.map((project) => {
+          {currentItems.map((project) => {
             return (
               <motion.div key={project.id} layout>
                 <ProjectCard project={project} />
